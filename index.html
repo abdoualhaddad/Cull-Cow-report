@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Al Dahra Dairy | Culling Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0a2f1f;--mid:#1a5a3d;--olive:#8f935c;--sand:#f4f1d8;--gold:#c9a24d;--blue:#0b6f8f;--card:#ffffff;--line:#e2e8d8;--text:#17231d;--muted:#667085;--green:#059669;--red:#dc2626;--amber:#d97706;--shadow:0 18px 45px rgba(10,47,31,.12)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:linear-gradient(135deg,#f8f6df 0%,#eef1dc 100%);color:var(--text);padding:26px}
+.wrap{max-width:1500px;margin:auto}
+.hero{background:radial-gradient(circle at top right,rgba(201,162,77,.35),transparent 30%),linear-gradient(135deg,var(--deep),#123d31 70%,#08291f);color:#fff;border-radius:32px;padding:36px 40px;box-shadow:0 28px 75px rgba(11,61,46,.28)}
+.hero-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;flex-wrap:wrap}
+h1{margin:0;font-family:'Playfair Display',serif;font-size:46px;line-height:1.05;font-weight:900}
+.subtitle{margin-top:10px;color:rgba(255,255,255,.82);font-weight:650;font-size:15px}
+.badges{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.badge{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.13);border-radius:999px;padding:10px 15px;font-size:12px;font-weight:850}
+.summary-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:24px}
+.summary{background:rgba(255,255,255,.96);color:var(--text);border-left:7px solid var(--gold);border-radius:20px;padding:20px 22px;font-weight:850;line-height:1.55}
+.focus{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:20px;padding:20px 22px}
+.focus small{display:block;text-transform:uppercase;letter-spacing:.9px;font-weight:900;color:rgba(255,255,255,.72);margin-bottom:9px}
+.focus b{font-size:24px;line-height:1.2}
+.section-title{margin:36px 0 16px;font-size:23px;font-weight:950;color:var(--deep);display:flex;align-items:center;gap:12px}
+.section-title:before{content:"";width:7px;height:30px;border-radius:6px;background:var(--gold)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.two{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+.card{background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:var(--shadow)}
+.kpi{position:relative;overflow:hidden;min-height:190px}.kpi:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--deep),var(--olive),var(--gold))}
+.label{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+.value{font-family:'Playfair Display',serif;font-size:54px;font-weight:900;color:var(--deep);line-height:1;margin-top:16px}
+.note{font-size:13px;font-weight:760;color:var(--muted);margin-top:10px;line-height:1.45}
+.good{color:var(--green)!important}.bad{color:var(--red)!important}.warn{color:var(--amber)!important}
+.table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:16px;border:1px solid var(--line)}
+.table th{background:var(--olive);color:white;text-align:left;padding:14px 16px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.table th:last-child,.table td:last-child{text-align:right}
+.table td{padding:13px 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:760}
+.table tr:last-child td{border-bottom:0}.table .total td{background:var(--olive);color:white;font-weight:950;font-size:18px;border-bottom:4px solid var(--blue)}
+.chart{height:360px;display:flex;gap:14px;align-items:end;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:25px 12px 35px;position:relative}
+.group{flex:1;display:flex;align-items:end;justify-content:center;gap:7px;height:100%;position:relative}
+.vbar{width:32%;max-width:34px;border-radius:10px 10px 0 0;position:relative;min-height:8px}
+.vbar.y25{background:linear-gradient(180deg,var(--olive),var(--deep))}.vbar.y26{background:linear-gradient(180deg,var(--gold),#9a6b10)}
+.vbar span{position:absolute;top:-23px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;color:var(--muted);white-space:nowrap}
+.xlab{position:absolute;bottom:-30px;left:0;right:0;text-align:center;font-size:10px;font-weight:850;color:var(--muted)}
+.legend{display:flex;gap:18px;justify-content:center;margin-top:14px;font-size:12px;font-weight:850;color:var(--muted)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.legend .a:before{background:var(--olive)}.legend .b:before{background:var(--gold)}
+.insight{border-left:5px solid var(--gold);background:#fffdf2}.insight h3{margin:0 0 10px;color:var(--deep);font-size:18px}.insight p{margin:0;color:var(--muted);font-weight:720;line-height:1.55;font-size:14px}
+.action{border-top:5px solid var(--gold)}.action h3{margin:0;color:var(--deep);font-size:17px}.action p{margin:10px 0 0;color:var(--muted);font-size:13px;font-weight:720;line-height:1.45}
+.footer{margin-top:34px;text-align:center;color:var(--muted);font-size:12px;font-weight:760}
+@media(max-width:1100px){.grid4,.grid3{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:700px){body{padding:14px}.hero{padding:28px 22px}h1{font-size:34px}.summary-grid,.grid4,.grid3{grid-template-columns:1fr}.chart{overflow-x:auto}.group{min-width:70px}}
+
+.rank{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:#f3f4e5;color:var(--deep);font-weight:950;font-size:12px}
+.reason-cell{display:flex;align-items:center;gap:10px}
+.sharebar{height:9px;background:#eef2e5;border-radius:999px;overflow:hidden;min-width:110px}
+.sharebar span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--deep),var(--olive),var(--gold))}
+.sharewrap{display:flex;align-items:center;gap:9px;justify-content:flex-end}
+.priority{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:900}
+.priority.high{background:#fee2e2;color:#991b1b}.priority.med{background:#fef3c7;color:#92400e}.priority.low{background:#ecfdf5;color:#047857}
+.table.pro th{font-size:12px}.table.pro td{vertical-align:middle}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="hero">
+  <div class="hero-top"><div><h1>Culled Cows Dashboard</h1><div class="subtitle">Al Dahra Dairy Company | 2025 Full Year vs 2026 YTD to March</div></div>
+  <div class="badges"><div class="badge">FY 2025: 878 Cows</div><div class="badge">YTD Mar 2026: 200 Cows</div><div class="badge">Confidential</div></div></div>
+  <div class="summary-grid"><div class="summary">Health Problem is the dominant culling reason in both periods, representing <span class="bad">54.2%</span> of 2025 culls and <span class="bad">49.0%</span> of 2026 YTD culls. Low Production remains the second major driver in 2026 YTD at <span class="warn">17.5%</span>.</div><div class="focus"><small>Management Focus</small><b>Reduce health-driven culling and protect productive herd size.</b></div></div>
+</section>
+
+<div class="section-title">Executive KPIs</div>
+<section class="grid3">
+  <div class="card kpi"><div class="label">Culled Cows 2025</div><div class="value">878</div><div class="note">Full year total culling count</div></div>
+  <div class="card kpi"><div class="label">Culled Cows 2026</div><div class="value">200</div><div class="note">YTD till March</div></div>
+  <div class="card kpi"><div class="label">Main 2026 Driver</div><div class="value bad">49%</div><div class="note">Health Problem + share of 2026 YTD culls</div></div>
+</section>
+
+<div class="section-title">Culling Reasons Comparison</div>
+<section class="card">
+  <div class="chart">
+    <div class="group"><div class="vbar y25" style="height:7%"><span>32</span></div><div class="vbar y26" style="height:6%"><span>6</span></div><div class="xlab">Abortion</div></div>
+    <div class="group"><div class="vbar y25" style="height:4%"><span>17</span></div><div class="vbar y26" style="height:2%"><span>2</span></div><div class="xlab">Body</div></div>
+    <div class="group"><div class="vbar y25" style="height:8%"><span>37</span></div><div class="vbar y26" style="height:10%"><span>10</span></div><div class="xlab">Downer</div></div>
+    <div class="group"><div class="vbar y25" style="height:100%"><span>476</span></div><div class="vbar y26" style="height:49%"><span>98</span></div><div class="xlab">Health</div></div>
+    <div class="group"><div class="vbar y25" style="height:1%"><span>4</span></div><div class="vbar y26" style="height:3%"><span>3</span></div><div class="xlab">Lameness</div></div>
+    <div class="group"><div class="vbar y25" style="height:22%"><span>103</span></div><div class="vbar y26" style="height:18%"><span>35</span></div><div class="xlab">Low Prod.</div></div>
+    <div class="group"><div class="vbar y25" style="height:4%"><span>21</span></div><div class="vbar y26" style="height:4%"><span>4</span></div><div class="xlab">Mastitis</div></div>
+    <div class="group"><div class="vbar y25" style="height:3%"><span>13</span></div><div class="vbar y26" style="height:4%"><span>4</span></div><div class="xlab">Metabolic</div></div>
+    <div class="group"><div class="vbar y25" style="height:19%"><span>92</span></div><div class="vbar y26" style="height:21%"><span>21</span></div><div class="xlab">Others</div></div>
+    <div class="group"><div class="vbar y25" style="height:17%"><span>83</span></div><div class="vbar y26" style="height:17%"><span>17</span></div><div class="xlab">Repro.</div></div>
+  </div>
+  <div class="legend"><span class="a">2025 Full Year</span><span class="b">2026 YTD Mar</span></div>
+</section>
+
+<div class="two">
+  <div><div class="section-title">2025 Full Year Culling Reasons</div><section class="card"><table class="table pro"><thead><tr><th>Rank / Reason</th><th>Count</th><th>Share</th><th>Priority</th></tr></thead><tbody>
+<tr>
+<td><div class="reason-cell"><span class="rank">1</span><strong>Health Problem +</strong></div></td>
+<td>476</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:54.2%"></span></div><strong>54.2%</strong></div></td>
+<td><span class="priority high">High</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">2</span><strong>Low Production!</strong></div></td>
+<td>103</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:11.7%"></span></div><strong>11.7%</strong></div></td>
+<td><span class="priority med">Medium</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">3</span><strong>Others</strong></div></td>
+<td>92</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:10.5%"></span></div><strong>10.5%</strong></div></td>
+<td><span class="priority med">Medium</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">4</span><strong>Reproduction</strong></div></td>
+<td>83</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:9.5%"></span></div><strong>9.5%</strong></div></td>
+<td><span class="priority med">Medium</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">5</span><strong>Downer</strong></div></td>
+<td>37</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:4.2%"></span></div><strong>4.2%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">6</span><strong>Abortion</strong></div></td>
+<td>32</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:3.6%"></span></div><strong>3.6%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">7</span><strong>Mastitis</strong></div></td>
+<td>21</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:2.4%"></span></div><strong>2.4%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">8</span><strong>Body condition</strong></div></td>
+<td>17</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:1.9%"></span></div><strong>1.9%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">9</span><strong>Metabolic Disorder</strong></div></td>
+<td>13</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:1.5%"></span></div><strong>1.5%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">10</span><strong>Lameness</strong></div></td>
+<td>4</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:0.5%"></span></div><strong>0.5%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr>
+<tr class="total"><td>Grand Total</td><td>878</td><td>100%</td><td></td></tr>
+</tbody></table></section></div>
+  <div><div class="section-title">2026 YTD to March Culling Reasons</div><section class="card"><table class="table pro"><thead><tr><th>Rank / Reason</th><th>Count</th><th>Share</th><th>Priority</th></tr></thead><tbody>
+<tr>
+<td><div class="reason-cell"><span class="rank">1</span><strong>Health Problem +</strong></div></td>
+<td>98</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:49.0%"></span></div><strong>49.0%</strong></div></td>
+<td><span class="priority high">High</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">2</span><strong>Low Production !</strong></div></td>
+<td>35</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:17.5%"></span></div><strong>17.5%</strong></div></td>
+<td><span class="priority high">High</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">3</span><strong>Others</strong></div></td>
+<td>21</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:10.5%"></span></div><strong>10.5%</strong></div></td>
+<td><span class="priority med">Medium</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">4</span><strong>Reproduction</strong></div></td>
+<td>17</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:8.5%"></span></div><strong>8.5%</strong></div></td>
+<td><span class="priority med">Medium</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">5</span><strong>Downer</strong></div></td>
+<td>10</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:5.0%"></span></div><strong>5.0%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">6</span><strong>Abortion</strong></div></td>
+<td>6</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:3.0%"></span></div><strong>3.0%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">7</span><strong>Mastitis</strong></div></td>
+<td>4</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:2.0%"></span></div><strong>2.0%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">8</span><strong>Metabolic Disorder</strong></div></td>
+<td>4</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:2.0%"></span></div><strong>2.0%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">9</span><strong>Lameness</strong></div></td>
+<td>3</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:1.5%"></span></div><strong>1.5%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr><tr>
+<td><div class="reason-cell"><span class="rank">10</span><strong>Body Condition</strong></div></td>
+<td>2</td>
+<td><div class="sharewrap"><div class="sharebar"><span style="width:1.0%"></span></div><strong>1.0%</strong></div></td>
+<td><span class="priority low">Low</span></td>
+</tr>
+<tr class="total"><td>Grand Total</td><td>200</td><td>100%</td><td></td></tr>
+</tbody></table></section></div>
+</div>
+
+<div class="section-title">Top Risk Drivers</div>
+<section class="grid3">
+  <div class="card insight"><h3>1. Health Problem +</h3><p>Largest culling driver: 476 cows in 2025 and 98 cows YTD Mar 2026. Requires deeper breakdown by disease category, stage of lactation, and pen.</p></div>
+  <div class="card insight"><h3>2. Low Production</h3><p>Low production increased from 11.7% of 2025 culls to 17.5% in 2026 YTD, indicating a productivity and selection pressure risk.</p></div>
+  <div class="card insight"><h3>3. Reproduction / Others</h3><p>Reproduction and Others together represent 19.0% of 2026 YTD culls, requiring clearer classification and root-cause ownership.</p></div>
+</section>
+
+<div class="section-title">Management Action Plan</div>
+<section class="grid4">
+  <div class="card action"><h3>Health Root Cause Review</h3><p>Split Health Problem + into disease categories and identify repeat patterns by pen, lactation, and DIM.</p></div>
+  <div class="card action"><h3>Low Production Gate</h3><p>Define a clear culling threshold using DIM, lactation number, milk trend, pregnancy status, and treatment history.</p></div>
+  <div class="card action"><h3>Reproduction Protocol</h3><p>Review open cows, repeat breeders, and cows beyond breeding window to reduce preventable reproductive culls.</p></div>
+  <div class="card action"><h3>Monthly Culling Committee</h3><p>Approve culls monthly with Vet, Farm Manager, Finance and Operations before execution.</p></div>
+</section>
+<div class="footer">Confidential – Al Dahra Dairy Company | Culling Dashboard | Prepared for Management Review</div>
+</main>
+</body>
+</html>
